@@ -27,7 +27,7 @@
 
   <body class="bg-gray-900">
     <div
-      class="container max-w-3xl mx-auto my-4 bg-gray-700 rounded-md shadow-white/45 shadow-2xl"
+      class="container max-w-2xl mx-auto my-4 bg-gray-700 rounded-md shadow-white/45 shadow-2xl"
     >
       <div class="flex items-center justify-center gap-4">
         <h1
@@ -40,10 +40,10 @@
 
       <!-- Time information -->
 
-      <section class="time-container my-4 p-4">
+      <section class="time-container p-4">
         <div class="px-4">
           <div
-            class="flex items-center justify-between border border-gray-700 bg-amber-200 rounded-md m-4 text-center p-4 italic shadow shadow-white/15"
+            class="flex flex-col sm:flex-row sm:justify-around border border-gray-700 bg-amber-200 rounded-md m-4 text-center p-4 italic shadow shadow-white/15"
           >
             <h2 class="text-2xl pb-4 text-gray-800">Data - Hora e Dia</h2>
             <div class="flex items-center justify-center">
@@ -71,14 +71,14 @@
             </p>
           </div>
         </div>
-        <div class="button-container flex justify-around">
+        <div class="button-container flex flex-col sm:flex-row sm:justify-around">
           <button
-            class="btn-start border py-2 px-2 rounded-md bg-green-600 hover:bg-green-500 cursor-pointer duration-200 ease-in-out"
+            class="btn-start border py-2 px-2 mb-2 sm:mb-0 rounded-md bg-green-600 hover:bg-green-500 cursor-pointer duration-200 ease-in-out"
           >
             Iniciar corrida <i class="fa-solid fa-play"></i>
           </button>
           <button
-            class="btn-stop-go border py-2 px-2 rounded-md bg-yellow-500 hover:bg-yellow-300 cursor-pointer duration-200 ease-in-out"
+            class="btn-stop-go border py-2 px-2 mb-2 sm:mb-0 rounded-md bg-yellow-500 hover:bg-yellow-300 cursor-pointer duration-200 ease-in-out"
           >
             Pausar <i class="fa-solid fa-pause"></i> Retornar
           </button>
@@ -94,10 +94,10 @@
 
       <!-- results information -->
       <section class="results-container border-t p-4 border-gray-800">
-        <div class="flex justify-between items-center">
-          <h2 class="text-4xl text-center text-gray-800 p-4">
+        <h2 class="text-2xl text-center text-gray-800 p-4">
             Histórico da corrida
           </h2>
+        <div class="flex justify-end">
           <button
             class="btn-clear-history border py-2 px-2 rounded-md mr-4 bg-gray-500 hover:bg-gray-400 cursor-pointer duration-200 ease-in-out"
           >

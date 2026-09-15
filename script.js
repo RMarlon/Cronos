@@ -41,3 +41,4 @@ const zeroInsert = (time) =>{  //insert the zero before
 }
 
 setInterval(dateDay, 1000);
+dateDay();

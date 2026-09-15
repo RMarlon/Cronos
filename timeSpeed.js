@@ -13,12 +13,11 @@
     rafId: null,
   };
 
-  // ---------- DOM (suas classes) ----------
-
   // ---------- DOM ----------
   const $ = (id) => document.getElementById(id);
 
   const elTempo = $("tempo");
+  const elDistancia = $("distancia");
   const elVelocidade = $("velocidade");
   const elStatus = $("status");
   const elLista = $("lista-historico");
@@ -56,6 +55,14 @@
     return `${h}:${m}:${s}.${cs}`;
   }
 
+  function formatarDistancia(km) {
+    if (km < 1) {
+      const metros = Math.round(km * 1000);
+      return `${metros} m`;
+    }
+    return `${km.toFixed(2).replace(".", ",")} km`;
+  }
+
   // ---------- Tempo ----------
   function decorridoMs() {
     return estado.rodando
@@ -68,10 +75,11 @@
     const ms = decorridoMs();
     const horas = ms / 3_600_000;
     const km = estado.distanciaKm;
-    const vel = horas > 0 && km > 0 ? (km / horas).toFixed(2) : "0.00";
+    const vel = horas > 0 && km > 0 ? km / horas : 0;
 
     elTempo.textContent = formatarTempo(ms);
-    elVelocidade.textContent = vel;
+    elDistancia.textContent = formatarDistancia(km);
+    elVelocidade.textContent = vel.toFixed(1).replace(".", ",");
 
     if (estado.rodando && !estado.pausado) {
       estado.rafId = requestAnimationFrame(render);
@@ -301,7 +309,7 @@
         </p>
         <p class="font-bold">${diaSemana(corrida.timestamp)}</p>
         <button
-          class="btn-delete border py-2 px-2 rounded-md bg-red-400
+          class="btn-delete flex text-wh border py-2 px-2 rounded-md bg-red-400
                  hover:bg-red-300 cursor-pointer duration-200 ease-in-out"
         >
           Apagar <i class="fa-solid fa-xmark"></i>

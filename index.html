@@ -2,12 +2,11 @@
 <html lang="pt-br">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE-edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <link
       rel="shortcut icon"
-      href="/img/favicon/favicon.ico"
+      href="img/favicon/favicon.ico"
       type="image/x-icon"
     />
     <link
@@ -18,110 +17,82 @@
       referrerpolicy="no-referrer"
     />
 
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="cronos.css" />
 
     <title>Cronos</title>
   </head>
 
-  <body class="bg-gray-900">
-    <div
-      class="container max-w-2xl mx-auto my-4 bg-gray-700 rounded-md shadow-white/45 shadow-2xl"
-    >
-      <div class="flex items-center justify-center gap-4">
-        <h1
-          class="text-4xl border-b w-full text-gray-800 text-center border-gray-800 py-4"
-        >
-          Cronos
-        </h1>
-      </div>
-      <!--Title container-->
+  <body>
+    <div class="app">
+      <header>
+        <h1 class="titulo">Cronos</h1>
+      </header>
+      <!-- Title container -->
 
       <!-- Time information -->
-
-      <section class="time-container p-4">
-        <div class="px-4">
-          <div
-            class="flex flex-col sm:flex-row sm:justify-around border border-gray-700 bg-amber-200 rounded-md m-4 text-center p-4 italic shadow shadow-white/15"
-          >
-            <h2 class="text-2xl pb-4 text-gray-800">Data - Hora e Dia</h2>
-            <div class="flex items-center justify-center">
-              <p class="date font-extralight pr-2">-/ -/</p>
+      <section class="time-container">
+        <div class="bloco">
+          <div class="relogio">
+            <h2 class="relogio__titulo">Data - Hora e Dia</h2>
+            <div class="relogio__item">
+              <p class="date">-/ -/</p>
               <i class="fa-solid fa-calendar-day"></i>
             </div>
-            <div class="flex items-center justify-center">
-              <p id="hours" class="hours font-extralight pr-4">0:00:00</p>
+            <div class="relogio__item">
+              <p id="hours" class="hours">0:00:00</p>
               <i class="fa-regular fa-clock"></i>
             </div>
-            <p class="day border-b font-bold py-2 text-gray-800">---</p>
+            <p class="day">---</p>
           </div>
-          <div
-            class="text-center bg-amber-300 mb-4 rounded-md shadow shadow-white/15"
-          >
-            <h2 class="text-[18px] italic mb-2 text-gray-800">
-              Registrar distância
-            </h2>
-            <p
-              class="km-H text-[16px] font-bold py-4 shadow shadow-white/15 border rounded-md border-gray-800"
-            >
-              <span id="tempo">00:00:00.00</span> 
+
+          <div class="registro">
+            <h2 class="registro__titulo">Registrar distância</h2>
+            <p class="km-H">
+              <span id="tempo">00:00:00.00</span>
               ·
               <span id="distancia">0 m</span>
-              .
-              <span id="velocidade">-</span> - KM/h
+              ·
+              <span id="velocidade">0,0</span> km/h
               <i class="fa-solid fa-person-running"></i>
             </p>
           </div>
         </div>
-        <div class="button-container flex flex-col sm:flex-row sm:justify-around">
-          <button
-            class="btn-start border py-2 px-2 mb-2 sm:mb-0 rounded-md bg-green-600 hover:bg-green-500 cursor-pointer duration-200 ease-in-out"
-          >
+
+        <div class="button-container">
+          <button class="btn btn-start">
             Iniciar corrida <i class="fa-solid fa-play"></i>
           </button>
-          <button
-            class="btn-stop-go border py-2 px-2 mb-2 sm:mb-0 rounded-md bg-yellow-500 hover:bg-yellow-300 cursor-pointer duration-200 ease-in-out"
-          >
+          <button class="btn btn-stop-go">
             Pausar <i class="fa-solid fa-pause"></i> Retornar
           </button>
-          <button
-            class="btn-finally border py-2 px-2 rounded-md bg-purple-500 hover:bg-purple-400 cursor-pointer duration-200 ease-in-out"
-          >
+          <button class="btn btn-finally">
             Finalizar Corrida <i class="fa-solid fa-circle-stop"></i>
           </button>
         </div>
-        <div id="status" class="text-xs text-center text-gray-400 mt-2"></div>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
       </section>
       <!-- time-container -->
 
       <!-- results information -->
-      <section class="results-container border-t p-4 border-gray-800">
-        <h2 class="text-2xl text-center text-gray-800 p-4">
-            Histórico da corrida
-          </h2>
-        <div class="flex justify-end">
-          <button
-            class="btn-clear-history border py-2 px-2 rounded-md mr-4 bg-gray-500 hover:bg-gray-400 cursor-pointer duration-200 ease-in-out"
-          >
+      <section class="results-container">
+        <h2 class="results-titulo">Histórico da corrida</h2>
+        <div class="results-acoes">
+          <button class="btn btn-clear-history">
             Limpar Histórico <i class="fa-solid fa-circle-xmark"></i>
           </button>
         </div>
 
-        <div id="lista-historico" class="flex flex-col gap-3 mt-4"></div>
+        <div id="lista-historico"></div>
       </section>
       <!-- results information -->
 
-      <footer>
-        <div
-          class="flex items-center justify-center text-gray-800 gap-4 py-4 border-t border-gray-800"
-        >
-          <h1 class="text-4xl">Cronos</h1>
-        </div>
+      <footer class="rodape">
+        <p>Cronos</p>
       </footer>
     </div>
     <!-- container  -->
+
+    <script src="timeSpeed.js"></script>
+    <script src="script.js"></script>
   </body>
-  <script src="/timeSpeed.js"></script>
-  <script src="/script.js"></script>
 </html>

@@ -1,0 +1,327 @@
+/*
+ * Cronos: estilos do cronômetro.
+ * Substitui o Tailwind carregado pelo navegador (@tailwindcss/browser),
+ * que é indicado só para testes. As cores abaixo são as mesmas paletas
+ * do Tailwind que você já usava.
+ */
+
+:root {
+  --gray-900: #101828;
+  --gray-800: #1e2939;
+  --gray-700: #364153;
+  --gray-500: #6a7282;
+  --gray-400: #99a1af;
+  --amber-200: #fee685;
+  --amber-300: #ffd230;
+  --green-600: #00a63e;
+  --green-500: #00c950;
+  --yellow-500: #efb100;
+  --yellow-300: #ffdf20;
+  --purple-500: #ad46ff;
+  --purple-400: #c27aff;
+  --red-400: #ff6467;
+  --red-300: #ffa2a2;
+
+  --raio: 0.375rem;
+  --sombra-15:
+    0 1px 3px 0 rgb(255 255 255 / 0.15), 0 1px 2px -1px rgb(255 255 255 / 0.15);
+  --sombra-25:
+    0 1px 3px 0 rgb(255 255 255 / 0.25), 0 1px 2px -1px rgb(255 255 255 / 0.25);
+}
+
+/* ---------- Base (equivale ao reset do Tailwind) ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  font-family:
+    ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+body {
+  background: var(--gray-900);
+}
+
+h1,
+h2,
+h3 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+/* ---------- Estrutura ---------- */
+.app {
+  width: 100%;
+  max-width: 42rem;
+  margin: 1rem auto;
+  background: var(--gray-700);
+  border-radius: var(--raio);
+  box-shadow: 0 25px 50px -12px rgb(255 255 255 / 0.45);
+}
+
+.titulo {
+  width: 100%;
+  padding: 1rem 0;
+  text-align: center;
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+  color: var(--gray-800);
+  border-bottom: 1px solid var(--gray-800);
+}
+
+.rodape {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  color: var(--gray-800);
+  border-top: 1px solid var(--gray-800);
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+}
+
+/* ---------- Tempo ---------- */
+.time-container {
+  padding: 1rem;
+}
+
+.bloco {
+  padding: 0 1rem;
+}
+
+.relogio {
+  display: flex;
+  flex-direction: column;
+  margin: 1rem;
+  padding: 1rem;
+  text-align: center;
+  font-style: italic;
+  background: var(--amber-200);
+  border: 1px solid var(--gray-700);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-15);
+}
+
+.relogio__titulo {
+  padding-bottom: 1rem;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  color: var(--gray-800);
+}
+
+.relogio__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.relogio .date {
+  padding-right: 0.5rem;
+  font-weight: 200;
+}
+
+.relogio .hours {
+  padding-right: 1rem;
+  font-weight: 200;
+}
+
+.relogio .day {
+  padding: 0.5rem 0;
+  font-weight: 700;
+  color: var(--gray-800);
+  border-bottom: 1px solid var(--gray-800);
+}
+
+.registro {
+  margin-bottom: 1rem;
+  text-align: center;
+  background: var(--amber-300);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-15);
+}
+
+.registro__titulo {
+  margin-bottom: 0.5rem;
+  font-size: 18px;
+  font-style: italic;
+  color: var(--gray-800);
+}
+
+.km-H {
+  padding: 1rem 0;
+  font-size: 16px;
+  font-weight: 700;
+  border: 1px solid var(--gray-800);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-15);
+}
+
+/* ---------- Botões ---------- */
+.button-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.button-container .btn {
+  margin-bottom: 0.5rem;
+}
+
+.button-container .btn:last-child {
+  margin-bottom: 0;
+}
+
+.btn {
+  padding: 0.5rem;
+  color: #000;
+  border: 1px solid currentColor;
+  border-radius: var(--raio);
+  cursor: pointer;
+  transition: all 200ms ease-in-out;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-start {
+  background: var(--green-600);
+}
+.btn-start:not(:disabled):hover {
+  background: var(--green-500);
+}
+
+.btn-stop-go {
+  background: var(--yellow-500);
+}
+.btn-stop-go:not(:disabled):hover {
+  background: var(--yellow-300);
+}
+
+.btn-finally {
+  background: var(--purple-500);
+}
+.btn-finally:not(:disabled):hover {
+  background: var(--purple-400);
+}
+
+.btn-clear-history {
+  margin-right: 1rem;
+  background: var(--gray-500);
+}
+.btn-clear-history:not(:disabled):hover {
+  background: var(--gray-400);
+}
+
+.btn-delete {
+  display: flex;
+  background: var(--red-400);
+}
+.btn-delete:not(:disabled):hover {
+  background: var(--red-300);
+}
+
+.status {
+  margin-top: 0.5rem;
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--gray-400);
+}
+
+/* ---------- Histórico ---------- */
+.results-container {
+  padding: 1rem;
+  border-top: 1px solid var(--gray-800);
+}
+
+.results-titulo {
+  padding: 1rem;
+  text-align: center;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  color: var(--gray-800);
+}
+
+.results-acoes {
+  display: flex;
+  justify-content: flex-end;
+}
+
+#lista-historico {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.historico-vazio {
+  padding: 1rem 0;
+  text-align: center;
+  font-style: italic;
+  color: var(--gray-500);
+}
+
+/* Card de cada corrida: quebra de linha em telas estreitas para não vazar */
+.corrida-card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 0.75rem 1rem;
+  padding: 1rem;
+  font-style: italic;
+  color: #f3f4f6;
+  background: var(--gray-800);
+  border: 1px solid var(--gray-800);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra-25);
+}
+
+.corrida-card__info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.corrida-card .negrito {
+  font-weight: 700;
+}
+
+.corrida-card .leve {
+  font-weight: 200;
+}
+
+/* ---------- Telas a partir de 640px ---------- */
+@media (min-width: 640px) {
+  .relogio {
+    flex-direction: row;
+    justify-content: space-around;
+  }
+
+  .button-container {
+    flex-direction: row;
+    justify-content: space-around;
+  }
+
+  .button-container .btn {
+    margin-bottom: 0;
+  }
+}

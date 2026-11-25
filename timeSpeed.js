@@ -1,11 +1,18 @@
 (() => {
   "use strict";
 
+  // ---------- Ajustes do GPS ----------
+  const PRECISAO_MAX_M = 30; // ignora posições com precisão pior que isso (metros)
+  const MOVIMENTO_MIN_M = 2; // movimento mínimo para contar, em metros
+  const FATOR_PRECISAO = 3; // só conta o trecho se for maior que 3x a imprecisão do GPS
+  const LIMITE_MAX_M = 25; // teto para o limite acima, para não demorar demais a atualizar
+  const VELOCIDADE_MAX_MS = 12; // acima disso (~43 km/h) é considerado salto do GPS
+
   // ---------- Estado ----------
   const estado = {
     rodando: false,
     pausado: false,
-    inicioMs: 0,
+    inicioMs: 0, // horário real (Date.now) em que o trecho atual começou
     acumuladoMs: 0,
     distanciaKm: 0,
     ultimaPos: null,
@@ -42,10 +49,6 @@
     return 2 * R_TERRA_KM * Math.asin(Math.sqrt(h));
   }
 
-  function segmentoValido(km) {
-    return km > 0.002 && km < 0.2;
-  }
-
   function formatarTempo(ms) {
     const t = Math.max(0, Math.floor(ms));
     const h = String(Math.floor(t / 3_600_000)).padStart(2, "0");
@@ -64,14 +67,16 @@
   }
 
   // ---------- Tempo ----------
+  // Usa Date.now() (horário real): continua correto mesmo se o celular
+  // suspender a página enquanto a tela está bloqueada.
   function decorridoMs() {
-    return estado.rodando
-      ? estado.acumuladoMs + (performance.now() - estado.inicioMs)
+    return estado.rodando && !estado.pausado
+      ? estado.acumuladoMs + (Date.now() - estado.inicioMs)
       : estado.acumuladoMs;
   }
 
   // ---------- Render ----------
-  function render() {
+  function atualizarDisplay() {
     const ms = decorridoMs();
     const horas = ms / 3_600_000;
     const km = estado.distanciaKm;
@@ -80,6 +85,11 @@
     elTempo.textContent = formatarTempo(ms);
     elDistancia.textContent = formatarDistancia(km);
     elVelocidade.textContent = vel.toFixed(1).replace(".", ",");
+  }
+
+  function render() {
+    cancelAnimationFrame(estado.rafId); // evita dois "loops" ao mesmo tempo
+    atualizarDisplay();
 
     if (estado.rodando && !estado.pausado) {
       estado.rafId = requestAnimationFrame(render);
@@ -89,15 +99,99 @@
   // ---------- Status temporário no display ----------
   let statusTimeout = null;
 
-  function setStatus(txt) {
+  function setStatus(txt, duracaoMs = 3000) {
     elStatus.textContent = txt;
     clearTimeout(statusTimeout);
     statusTimeout = setTimeout(() => {
       elStatus.textContent = "";
-    }, 3000);
+    }, duracaoMs);
+  }
+
+  // ---------- Manter a tela acesa (Wake Lock) ----------
+  let wakeLock = null;
+
+  async function pedirWakeLock() {
+    if (wakeLock) return true;
+    if (!("wakeLock" in navigator)) return false;
+
+    try {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => {
+        wakeLock = null;
+      });
+      return true;
+    } catch (err) {
+      console.warn("Não foi possível manter a tela acesa:", err);
+      return false;
+    }
+  }
+
+  async function liberarWakeLock() {
+    if (!wakeLock) return;
+    try {
+      await wakeLock.release();
+    } catch (err) {
+      console.warn("Falha ao liberar a tela:", err);
+    }
+    wakeLock = null;
   }
 
   // ---------- GPS ----------
+  function processarPosicao(pos) {
+    // durante a pausa, ignora o GPS (distância só conta com a corrida rodando)
+    if (estado.pausado) return;
+
+    const { latitude, longitude, accuracy } = pos.coords;
+    if (accuracy > PRECISAO_MAX_M) return;
+
+    const atual = { lat: latitude, lon: longitude, t: pos.timestamp };
+
+    // primeira posição (ou primeira depois de retomar): só define a referência
+    if (!estado.ultimaPos) {
+      estado.ultimaPos = atual;
+      return;
+    }
+
+    const metros = haversineKm(estado.ultimaPos, atual) * 1000;
+    const segundos = (atual.t - estado.ultimaPos.t) / 1000;
+    if (segundos <= 0) return;
+
+    // Movimento pequeno perto da imprecisão do GPS (oscilação com o celular
+    // parado): não conta e mantém a referência, assim os passos pequenos vão
+    // se acumulando até passarem do limite.
+    const limite = Math.min(
+      LIMITE_MAX_M,
+      Math.max(MOVIMENTO_MIN_M, accuracy * FATOR_PRECISAO),
+    );
+    if (metros < limite) return;
+
+    // Velocidade impossível (salto do GPS): descarta o trecho e recomeça dali.
+    if (metros / segundos > VELOCIDADE_MAX_MS) {
+      estado.ultimaPos = atual;
+      return;
+    }
+
+    // Trecho válido. Se a página ficou suspensa (tela bloqueada), este trecho
+    // é uma linha reta entre o último ponto antes e o primeiro depois.
+    estado.distanciaKm += metros / 1000;
+    estado.ultimaPos = atual;
+  }
+
+  function tratarErroGps(err) {
+    if (err.code === 1) setStatus("Permissão de localização negada.");
+    else setStatus("Sinal de GPS instável…");
+  }
+
+  function comecarWatch() {
+    if (!("geolocation" in navigator)) return;
+
+    estado.watchId = navigator.geolocation.watchPosition(
+      processarPosicao,
+      tratarErroGps,
+      { enableHighAccuracy: true, maximumAge: 1000, timeout: 10_000 },
+    );
+  }
+
   function iniciarGps() {
     if (!("geolocation" in navigator)) {
       setStatus("GPS não suportado neste dispositivo.");
@@ -108,24 +202,7 @@
     estado.ultimaPos = null;
     estado.distanciaKm = 0;
 
-    estado.watchId = navigator.geolocation.watchPosition(
-      (pos) => {
-        if (pos.coords.accuracy > 30) return;
-
-        const atual = { lat: pos.coords.latitude, lon: pos.coords.longitude };
-
-        if (estado.ultimaPos) {
-          const d = haversineKm(estado.ultimaPos, atual);
-          if (segmentoValido(d)) estado.distanciaKm += d;
-        }
-        estado.ultimaPos = atual;
-      },
-      (err) => {
-        if (err.code === 1) setStatus("Permissão de localização negada.");
-        else setStatus("Sinal de GPS instável…");
-      },
-      { enableHighAccuracy: true, maximumAge: 1000, timeout: 10_000 },
-    );
+    comecarWatch();
   }
 
   function pararGps() {
@@ -141,11 +218,20 @@
 
     estado.rodando = true;
     estado.pausado = false;
-    estado.inicioMs = performance.now();
+    estado.inicioMs = Date.now();
     estado.acumuladoMs = 0;
     estado.distanciaKm = 0;
 
     iniciarGps();
+
+    pedirWakeLock().then((ok) => {
+      if (!ok) {
+        setStatus(
+          "Não foi possível manter a tela acesa. Não bloqueie o celular durante a corrida.",
+          6000,
+        );
+      }
+    });
 
     btnIniciar.disabled = true;
     btnPausar.disabled = false;
@@ -159,15 +245,17 @@
 
     if (estado.pausado) {
       // Retomar
-      estado.inicioMs = performance.now();
+      estado.inicioMs = Date.now();
       estado.pausado = false;
+      estado.ultimaPos = null; // recomeça a referência: não liga o ponto da pausa ao novo
       btnPausar.innerHTML = 'Pausar <i class="fa-solid fa-pause"></i> Retornar';
       render();
     } else {
       // Pausar
-      estado.acumuladoMs += performance.now() - estado.inicioMs;
+      estado.acumuladoMs += Date.now() - estado.inicioMs;
       estado.pausado = true;
       cancelAnimationFrame(estado.rafId);
+      atualizarDisplay(); // congela o valor exato
       btnPausar.innerHTML = 'Retornar <i class="fa-solid fa-play"></i> Pausar';
     }
   }
@@ -177,18 +265,16 @@
 
     // congela tempo
     if (!estado.pausado) {
-      estado.acumuladoMs += performance.now() - estado.inicioMs;
+      estado.acumuladoMs += Date.now() - estado.inicioMs;
     }
     estado.rodando = false;
     estado.pausado = false;
 
     cancelAnimationFrame(estado.rafId);
     pararGps();
+    liberarWakeLock();
+    atualizarDisplay();
 
-    const ms = estado.acumuladoMs;
-    const km = estado.distanciaKm;
-
-    // TODO: salvar no histórico (próximo passo)
     const corrida = {
       id: crypto.randomUUID(),
       timestamp: Date.now(),
@@ -198,13 +284,12 @@
 
     if (corrida.distanciaKm > 0.01) {
       adicionarCorrida(corrida);
+      setStatus(
+        `Finalizada · ${corrida.distanciaKm.toFixed(3)} km em ${formatarTempo(corrida.duracaoMs)}`,
+      );
+    } else {
+      setStatus("Corrida muito curta: não foi salva no histórico.");
     }
-
-    setStatus(
-      `Finalizada · ${corrida.distanciaKm.toFixed(3)} km em ${formatarTempo(corrida.duracaoMs)}`,
-    );
-
-    setStatus(`Finalizada · ${km.toFixed(3)} km em ${formatarTempo(ms)}`);
 
     btnIniciar.disabled = false;
     btnPausar.disabled = true;
@@ -212,17 +297,25 @@
     btnPausar.innerHTML = 'Pausar <i class="fa-solid fa-pause"></i> Retornar';
   }
 
+  // ---------- Quando a página volta a ficar visível ----------
+  // Ao bloquear a tela ou trocar de app, o navegador libera o "tela acesa"
+  // e pode suspender o GPS. Ao voltar, refazemos os dois.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible" || !estado.rodando) return;
+
+    pedirWakeLock();
+
+    if (!estado.pausado) {
+      pararGps();
+      comecarWatch();
+      render(); // atualiza o cronômetro na hora
+    }
+  });
+
   // ---------- Eventos ----------
   btnIniciar.addEventListener("click", iniciar);
   btnPausar.addEventListener("click", togglePausa);
   btnFinalizar.addEventListener("click", finalizar);
-
-  if (btnLimpar) {
-    btnLimpar.addEventListener("click", () => {
-      // TODO: limpar histórico
-      console.log("Limpar histórico (a implementar)");
-    });
-  }
 
   // Estado inicial
   btnPausar.disabled = true;
@@ -284,34 +377,29 @@
   // ---------- Criar um card ----------
   function criarCard(corrida) {
     const card = document.createElement("div");
-    card.className =
-      "flex justify-around border rounded-md border-gray-800 bg-gray-800 " +
-      "shadow shadow-white/25 p-4 italic";
+    card.className = "corrida-card";
     card.dataset.id = corrida.id;
 
     card.innerHTML = `
       <div>
         <h3>Distância Percorrida</h3>
-        <p class="font-bold">
+        <p class="negrito">
           ${corrida.distanciaKm.toFixed(3)} km
           <i class="fa-solid fa-person-running"></i>
         </p>
       </div>
-      <div class="flex items-center gap-4">
+      <div class="corrida-card__info">
         <h3>
           <i class="fa-solid fa-calendar-check"></i>
           Data - hora e dia
         </h3>
-        <p class="font-extralight">${formatarData(corrida.timestamp)}</p>
-        <p class="font-extralight">
+        <p class="leve">${formatarData(corrida.timestamp)}</p>
+        <p class="leve">
           ${formatarHora(corrida.timestamp)}
           · ${formatarTempo(corrida.duracaoMs)}
         </p>
-        <p class="font-bold">${diaSemana(corrida.timestamp)}</p>
-        <button
-          class="btn-delete flex text-wh border py-2 px-2 rounded-md bg-red-400
-                 hover:bg-red-300 cursor-pointer duration-200 ease-in-out"
-        >
+        <p class="negrito">${diaSemana(corrida.timestamp)}</p>
+        <button class="btn btn-delete" aria-label="Apagar esta corrida">
           Apagar <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -331,8 +419,7 @@
 
     if (lista.length === 0) {
       elLista.innerHTML =
-        '<p class="text-center text-gray-500 italic py-4">' +
-        "Nenhuma corrida registrada ainda.</p>";
+        '<p class="historico-vazio">Nenhuma corrida registrada ainda.</p>';
       return;
     }
 

@@ -1,0 +1,8 @@
+{
+  "appId": "com.marlon.cronos",
+  "appName": "Cronos",
+  "webDir": "www",
+  "android": {
+    "useLegacyBridge": true
+  }
+}

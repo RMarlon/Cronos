@@ -58,9 +58,10 @@
     return `${h}:${m}:${s}.${cs}`;
   }
 
+  // Até 999 m mostra em metros ("350 m"); de 1000 m em diante mostra em km ("1,25 km").
   function formatarDistancia(km) {
-    if (km < 1) {
-      const metros = Math.round(km * 1000);
+    const metros = Math.round(km * 1000);
+    if (metros < 1000) {
       return `${metros} m`;
     }
     return `${km.toFixed(2).replace(".", ",")} km`;
@@ -373,7 +374,7 @@
     if (corrida.distanciaKm > 0.01) {
       adicionarCorrida(corrida);
       setStatus(
-        `Finalizada · ${corrida.distanciaKm.toFixed(3)} km em ${formatarTempo(corrida.duracaoMs)}`,
+        `Finalizada · ${formatarDistancia(corrida.distanciaKm)} em ${formatarTempo(corrida.duracaoMs)}`,
       );
     } else {
       setStatus("Corrida muito curta: não foi salva no histórico.");
@@ -476,7 +477,7 @@
       <div>
         <h3>Distância Percorrida</h3>
         <p class="negrito">
-          ${corrida.distanciaKm.toFixed(3)} km
+          ${formatarDistancia(corrida.distanciaKm)}
           <i class="fa-solid fa-person-running"></i>
         </p>
       </div>
